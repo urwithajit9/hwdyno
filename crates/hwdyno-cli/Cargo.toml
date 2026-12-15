@@ -1,0 +1,14 @@
+[package]
+name = "hwdyno-cli"
+description = "Command-line interface for hwdyno hardware detection and benchmarks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "hwdyno"
+path = "src/main.rs"
