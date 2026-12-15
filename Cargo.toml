@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/hwdyno-core", "crates/hwdyno-probe", "crates/hwdyno-bench", "crates/hwdyno-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+
+# Versions pinned per docs/SPEC.md "Dependencies, toolchain and lints" (2026-12-15).
+[workspace.dependencies]
+serde = { version = "1.0.230", features = ["derive"] } # serialization of all core types
+serde_json = "1.0.157" # JSON output and fixtures
+schemars = "1.2.3" # optional JSON Schema for HardwareProfile
+thiserror = "2.0.21" # error types in probe and bench
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] } # OS, CPU and RAM detection
+nvml-wrapper = "0.13.0" # NVIDIA GPU detection (nvidia feature)
+windows = "0.101.0" # DXGI adapter enumeration on Windows
+libc = "0.2.191" # sysctlbyname on macOS
+clap = { version = "4.6.10", features = ["derive"] } # CLI argument parsing
+insta = "1.49.0" # snapshot tests (dev)
+proptest = "1.12.0" # property tests (dev)
+
+[workspace.lints.rust]
+unsafe_code = "deny"          # allowed per-module in ffi/ with #[allow] and SAFETY comments
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

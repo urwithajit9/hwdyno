@@ -1,0 +1,10 @@
+[package]
+name = "hwdyno-core"
+description = "Plain serde types for hwdyno hardware profiles and benchmark results"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true

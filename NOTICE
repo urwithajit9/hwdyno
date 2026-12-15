@@ -1,0 +1,11 @@
+hwdyno
+Copyright (c) 2026 Ajit Kumar
+Licensed under MIT OR Apache-2.0.
+
+Third-party material
+--------------------
+
+Test fixtures under crates/hwdyno-probe/tests/fixtures/ that were captured for
+the llmcap project are reused under the MIT License. Attribution details (source
+repository, copyright holder, and file list) are added when the fixtures are
+copied in task T3.3.
