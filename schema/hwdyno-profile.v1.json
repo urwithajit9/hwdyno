@@ -1,0 +1,796 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HardwareProfile",
+  "description": "Complete description of the detected hardware.",
+  "type": "object",
+  "properties": {
+    "collected_at": {
+      "description": "Collection time, RFC 3339 in UTC.",
+      "type": "string"
+    },
+    "cpu": {
+      "description": "Processor.",
+      "$ref": "#/$defs/CpuInfo"
+    },
+    "gpus": {
+      "description": "Detected GPUs; empty if none were found.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GpuInfo"
+      }
+    },
+    "hwdyno_version": {
+      "description": "Version of hwdyno that produced the profile.",
+      "type": "string"
+    },
+    "memory": {
+      "description": "System memory.",
+      "$ref": "#/$defs/MemoryInfo"
+    },
+    "notes": {
+      "description": "Diagnostics gathered during detection.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Note"
+      }
+    },
+    "os": {
+      "description": "Operating system.",
+      "$ref": "#/$defs/OsInfo"
+    },
+    "schema_version": {
+      "description": "Version of this JSON schema (see `SCHEMA_VERSION`).",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "hwdyno_version",
+    "collected_at",
+    "os",
+    "cpu",
+    "memory",
+    "gpus",
+    "notes"
+  ],
+  "$defs": {
+    "Arch": {
+      "description": "CPU architecture.",
+      "oneOf": [
+        {
+          "description": "64-bit x86.",
+          "type": "string",
+          "const": "x86_64"
+        },
+        {
+          "description": "64-bit ARM.",
+          "type": "string",
+          "const": "aarch64"
+        },
+        {
+          "description": "Any other architecture, by name.",
+          "type": "object",
+          "properties": {
+            "other": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "other"
+          ]
+        }
+      ]
+    },
+    "BandwidthResult": {
+      "description": "Result of a memory bandwidth benchmark session.",
+      "type": "object",
+      "properties": {
+        "runs": {
+          "description": "One entry per kernel and thread count.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/KernelRun"
+          }
+        },
+        "working_set_bytes": {
+          "description": "Total size of the arrays used, in bytes.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "runs",
+        "working_set_bytes"
+      ]
+    },
+    "CpuInfo": {
+      "description": "Processor description.",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "description": "Marketing name of the CPU.",
+          "$ref": "#/$defs/Sourced"
+        },
+        "logical_cores": {
+          "description": "Number of logical cores.",
+          "$ref": "#/$defs/Sourced2"
+        },
+        "physical_cores": {
+          "description": "Number of physical cores; `None` means it could not be determined.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced2"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reported_frequency_mhz": {
+          "description": "Frequency reported by the OS, in MHz; `None` means unknown, never zero.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "simd": {
+          "description": "SIMD extensions available to this process.",
+          "$ref": "#/$defs/Sourced4"
+        },
+        "vendor": {
+          "description": "Vendor string, for example `GenuineIntel`.",
+          "$ref": "#/$defs/Sourced"
+        }
+      },
+      "required": [
+        "brand",
+        "vendor",
+        "logical_cores",
+        "simd"
+      ]
+    },
+    "GpuInfo": {
+      "description": "GPU description.",
+      "type": "object",
+      "properties": {
+        "driver_version": {
+          "description": "Driver version; `None` means it could not be determined.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "description": "Discrete, integrated or unified memory.",
+          "$ref": "#/$defs/GpuKind"
+        },
+        "name": {
+          "description": "Device name.",
+          "$ref": "#/$defs/Sourced"
+        },
+        "pci_vendor_id": {
+          "description": "PCI vendor id; `None` means it could not be determined.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint16",
+          "maximum": 65535,
+          "minimum": 0
+        },
+        "usable_limit_bytes": {
+          "description": "Memory usable by the GPU, in bytes; `None` means unknown.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vendor": {
+          "description": "GPU vendor.",
+          "$ref": "#/$defs/GpuVendor"
+        },
+        "vram_total_bytes": {
+          "description": "Dedicated memory, in bytes; `None` means unknown, never zero.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vram_used_bytes": {
+          "description": "Dedicated memory in use, in bytes; `None` means unknown.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "vendor",
+        "kind"
+      ]
+    },
+    "GpuKind": {
+      "description": "How a GPU relates to system memory.",
+      "oneOf": [
+        {
+          "description": "Separate card with its own memory.",
+          "type": "string",
+          "const": "discrete"
+        },
+        {
+          "description": "Integrated, shares system RAM.",
+          "type": "string",
+          "const": "integrated"
+        },
+        {
+          "description": "Unified memory architecture (Apple Silicon).",
+          "type": "string",
+          "const": "unified"
+        }
+      ]
+    },
+    "GpuVendor": {
+      "description": "GPU vendor.",
+      "oneOf": [
+        {
+          "description": "NVIDIA.",
+          "type": "string",
+          "const": "nvidia"
+        },
+        {
+          "description": "AMD.",
+          "type": "string",
+          "const": "amd"
+        },
+        {
+          "description": "Intel.",
+          "type": "string",
+          "const": "intel"
+        },
+        {
+          "description": "Apple.",
+          "type": "string",
+          "const": "apple"
+        },
+        {
+          "description": "Any other vendor, by PCI vendor id.",
+          "type": "object",
+          "properties": {
+            "other": {
+              "type": "integer",
+              "format": "uint16",
+              "maximum": 65535,
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "other"
+          ]
+        }
+      ]
+    },
+    "Kernel": {
+      "description": "Memory access pattern being measured.",
+      "oneOf": [
+        {
+          "description": "Sum-reduce one array.",
+          "type": "string",
+          "const": "read"
+        },
+        {
+          "description": "Copy one array to another.",
+          "type": "string",
+          "const": "copy"
+        },
+        {
+          "description": "Scaled add of two arrays into a third.",
+          "type": "string",
+          "const": "triad"
+        }
+      ]
+    },
+    "KernelRun": {
+      "description": "Statistics for one kernel at one thread count.",
+      "type": "object",
+      "properties": {
+        "best_gbps": {
+          "description": "Best pass, in decimal GB/s (10^9 bytes per second).",
+          "type": "number",
+          "format": "double"
+        },
+        "cv_percent": {
+          "description": "Coefficient of variation across passes, in percent.",
+          "type": "number",
+          "format": "double"
+        },
+        "kernel": {
+          "description": "Kernel that was measured.",
+          "$ref": "#/$defs/Kernel"
+        },
+        "median_gbps": {
+          "description": "Median pass, in decimal GB/s.",
+          "type": "number",
+          "format": "double"
+        },
+        "passes": {
+          "description": "Number of timed passes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "threads": {
+          "description": "Number of threads used.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kernel",
+        "threads",
+        "passes",
+        "best_gbps",
+        "median_gbps",
+        "cv_percent"
+      ]
+    },
+    "MemoryInfo": {
+      "description": "System memory description.",
+      "type": "object",
+      "properties": {
+        "available_bytes": {
+          "description": "RAM available for new allocations, in bytes.",
+          "$ref": "#/$defs/Sourced3"
+        },
+        "bandwidth": {
+          "description": "Measured bandwidth; `None` means no benchmark was run.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BandwidthResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "swap_total_bytes": {
+          "description": "Total swap, in bytes; `None` means unknown, never zero.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sourced3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "total_bytes": {
+          "description": "Total RAM, in bytes.",
+          "$ref": "#/$defs/Sourced3"
+        }
+      },
+      "required": [
+        "total_bytes",
+        "available_bytes"
+      ]
+    },
+    "Note": {
+      "description": "A diagnostic message from detection.",
+      "type": "object",
+      "properties": {
+        "component": {
+          "description": "Component that produced the note, for example `gpu`.",
+          "type": "string"
+        },
+        "level": {
+          "description": "Severity.",
+          "$ref": "#/$defs/NoteLevel"
+        },
+        "message": {
+          "description": "Human-readable message.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "component",
+        "message"
+      ]
+    },
+    "NoteLevel": {
+      "description": "Severity of a [`Note`].",
+      "oneOf": [
+        {
+          "description": "Informational.",
+          "type": "string",
+          "const": "info"
+        },
+        {
+          "description": "Something was skipped or degraded.",
+          "type": "string",
+          "const": "warning"
+        }
+      ]
+    },
+    "OsFamily": {
+      "description": "Operating system family.",
+      "oneOf": [
+        {
+          "description": "Linux.",
+          "type": "string",
+          "const": "linux"
+        },
+        {
+          "description": "macOS.",
+          "type": "string",
+          "const": "macos"
+        },
+        {
+          "description": "Windows.",
+          "type": "string",
+          "const": "windows"
+        },
+        {
+          "description": "Any other OS, by name.",
+          "type": "object",
+          "properties": {
+            "other": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "other"
+          ]
+        }
+      ]
+    },
+    "OsInfo": {
+      "description": "Operating system description.",
+      "type": "object",
+      "properties": {
+        "arch": {
+          "description": "CPU architecture.",
+          "$ref": "#/$defs/Arch"
+        },
+        "family": {
+          "description": "OS family.",
+          "$ref": "#/$defs/OsFamily"
+        },
+        "kernel": {
+          "description": "Kernel version; `None` means it could not be determined.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "OS name, for example `Ubuntu`.",
+          "type": "string"
+        },
+        "version": {
+          "description": "OS version string.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "name",
+        "version",
+        "arch"
+      ]
+    },
+    "SimdFeature": {
+      "description": "A SIMD instruction set extension.",
+      "oneOf": [
+        {
+          "description": "SSE2.",
+          "type": "string",
+          "const": "sse2"
+        },
+        {
+          "description": "SSE3.",
+          "type": "string",
+          "const": "sse3"
+        },
+        {
+          "description": "SSSE3.",
+          "type": "string",
+          "const": "ssse3"
+        },
+        {
+          "description": "SSE4.1.",
+          "type": "string",
+          "const": "sse4_1"
+        },
+        {
+          "description": "SSE4.2.",
+          "type": "string",
+          "const": "sse4_2"
+        },
+        {
+          "description": "AVX.",
+          "type": "string",
+          "const": "avx"
+        },
+        {
+          "description": "AVX2.",
+          "type": "string",
+          "const": "avx2"
+        },
+        {
+          "description": "Fused multiply-add.",
+          "type": "string",
+          "const": "fma"
+        },
+        {
+          "description": "AVX-512 foundation.",
+          "type": "string",
+          "const": "avx512f"
+        },
+        {
+          "description": "ARM NEON.",
+          "type": "string",
+          "const": "neon"
+        },
+        {
+          "description": "ARM SVE.",
+          "type": "string",
+          "const": "sve"
+        },
+        {
+          "description": "ARM SVE2.",
+          "type": "string",
+          "const": "sve2"
+        }
+      ]
+    },
+    "Source": {
+      "description": "The API or mechanism that produced a value.",
+      "oneOf": [
+        {
+          "description": "The `sysinfo` crate.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sysinfo"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "NVIDIA Management Library.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "nvml"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "A file under sysfs (for example DRM).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sysfs"
+            },
+            "path": {
+              "description": "Path that was read.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ]
+        },
+        {
+          "description": "A sysctl key (macOS).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "sysctl"
+            },
+            "name": {
+              "description": "Sysctl name that was queried.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ]
+        },
+        {
+          "description": "DXGI adapter enumeration (Windows).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "dxgi"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Output of an external command-line tool.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "cli"
+            },
+            "tool": {
+              "description": "Tool that was run, for example `nvidia-smi`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "tool"
+          ]
+        },
+        {
+          "description": "Runtime CPU feature detection in the standard library.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "std_feature_detect"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Measured by a hwdyno benchmark.",
+          "type": "object",
+          "properties": {
+            "benchmark": {
+              "description": "Name of the benchmark.",
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "const": "measured"
+            }
+          },
+          "required": [
+            "kind",
+            "benchmark"
+          ]
+        },
+        {
+          "description": "Supplied by the user, overriding detection.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "override"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "Sourced": {
+      "description": "A value plus where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "How the value was obtained.",
+          "$ref": "#/$defs/Source"
+        },
+        "value": {
+          "description": "The reported value.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Sourced2": {
+      "description": "A value plus where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "How the value was obtained.",
+          "$ref": "#/$defs/Source"
+        },
+        "value": {
+          "description": "The reported value.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Sourced3": {
+      "description": "A value plus where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "How the value was obtained.",
+          "$ref": "#/$defs/Source"
+        },
+        "value": {
+          "description": "The reported value.",
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    },
+    "Sourced4": {
+      "description": "A value plus where it came from.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "How the value was obtained.",
+          "$ref": "#/$defs/Source"
+        },
+        "value": {
+          "description": "The reported value.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SimdFeature"
+          }
+        }
+      },
+      "required": [
+        "value",
+        "source"
+      ]
+    }
+  }
+}
