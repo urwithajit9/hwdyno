@@ -67,13 +67,13 @@ Status as of 2026-12-16: M0 and M1 complete. D2, D3, D5 decided. Next: tracks M2
 ## M5 Memory benchmark (`hwdyno-bench`)
 
 - [x] **D5** (2026-12-16) Decide: should benchmarks accept a cancel token? Owner: user. Blocks T5.1.
-- [ ] **T5.1** `Benchmark` trait, `BenchContext`, `BenchError`. Model: Sonnet. Done when: compiles with a dummy benchmark.
-- [ ] **T5.2** Working-set sizing: 512 MiB per kernel, capped at a quarter of available RAM, refuse under 64 MiB. Model: Sonnet. Done when: unit tests cover all three branches.
-- [ ] **T5.3** Harness: per-thread first-touch allocation, barrier start, `std::thread::scope`, `Instant` timing. Plan first. Model: Sonnet. Done when: single and all-thread modes run.
-- [ ] **T5.4** Read, Copy and Triad kernels with `std::hint::black_box`; confirm vectorized code with `cargo asm` or `objdump`. Model: Sonnet. Done when: release build shows SIMD loads in the hot loop.
-- [ ] **T5.5** Statistics (best, median, coefficient of variation) and notes for CV above 10% and debug builds. Model: Sonnet. Done when: unit tests on synthetic timings pass.
+- [x] **T5.1** (2026-12-16) `Benchmark` trait, `BenchContext`, `BenchError`. Model: Sonnet. Done when: compiles with a dummy benchmark.
+- [x] **T5.2** (2026-12-16) Working-set sizing: 512 MiB per kernel, capped at a quarter of available RAM, refuse under 64 MiB. Model: Sonnet. Done when: unit tests cover all three branches.
+- [x] **T5.3** (2026-12-16) Harness: per-thread first-touch allocation, barrier start, `std::thread::scope`, `Instant` timing. Plan first. Model: Sonnet. Done when: single and all-thread modes run.
+- [x] **T5.4** (2026-12-16) Read, Copy and Triad kernels with `std::hint::black_box`; confirm vectorized code with `cargo asm` or `objdump`. Model: Sonnet. Done when: release build shows SIMD loads in the hot loop.
+- [x] **T5.5** (2026-12-16) Statistics (best, median, coefficient of variation) and notes for CV above 10% and debug builds. Model: Sonnet. Done when: unit tests on synthetic timings pass.
 - [ ] **T5.6** Validate against STREAM on two reference machines (Linux x86_64, Apple Silicon): all-core Triad within 15%, CV under 10%. Model: Sonnet; Opus only if it misses ("explain why Triad is N% below STREAM; three hypotheses, minimum files"). Done when: results recorded in `docs/validation.md`.
-- [ ] **T5.7** `#[ignore]` sanity test: bandwidth between 1 and 2,000 GB/s. Model: Haiku. Done when: `cargo test -- --ignored` passes on CI.
+- [x] **T5.7** (2026-12-16) `#[ignore]` sanity test: bandwidth between 1 and 2,000 GB/s. Model: Haiku. Done when: `cargo test -- --ignored` passes on CI.
 
 ## M6 CLI (`hwdyno-cli`)
 
