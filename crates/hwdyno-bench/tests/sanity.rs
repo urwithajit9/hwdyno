@@ -14,7 +14,7 @@ fn bandwidth_is_physically_plausible() {
     let out = MemBandwidth
         .run(&MemBandwidthConfig::default(), &ctx)
         .expect("benchmark runs");
-    assert!(!out.result.runs.is_empty());
+    assert_ne!(out.result.runs, vec![], "benchmark produced no runs");
     for run in &out.result.runs {
         assert!(
             PLAUSIBLE_GBPS.contains(&run.best_gbps) && PLAUSIBLE_GBPS.contains(&run.median_gbps),
