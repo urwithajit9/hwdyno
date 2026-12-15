@@ -8,3 +8,14 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+schemars = ["dep:schemars"]
+
+[dependencies]
+serde = { workspace = true }
+schemars = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true, features = ["float_roundtrip"] } # exact f64 JSON round trips in tests
+proptest = { workspace = true } # property tests: any HardwareProfile survives a JSON round trip

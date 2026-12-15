@@ -20,6 +20,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      # The schema drift test (T1.6) only compiles with the schemars feature.
+      - run: cargo clippy -p hwdyno-core --all-targets --features schemars -- -D warnings
+      - run: cargo test -p hwdyno-core --features schemars
 
   test:
     name: test (${{ matrix.os }})

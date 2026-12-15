@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "hwdyno_version": "0.1.0",
+  "collected_at": "2026-01-15T10:30:00Z",
+  "os": {
+    "family": "linux",
+    "name": "Ubuntu",
+    "version": "24.04",
+    "kernel": "6.8.0-45-generic",
+    "arch": "x86_64"
+  },
+  "cpu": {
+    "brand": { "value": "AMD Ryzen 7 5800X 8-Core Processor", "source": { "kind": "sysinfo" } },
+    "vendor": { "value": "AuthenticAMD", "source": { "kind": "sysinfo" } },
+    "logical_cores": { "value": 16, "source": { "kind": "sysinfo" } },
+    "physical_cores": { "value": 8, "source": { "kind": "sysinfo" } },
+    "reported_frequency_mhz": { "value": 3800, "source": { "kind": "sysinfo" } },
+    "simd": { "value": ["sse2", "sse4_2", "avx", "avx2", "fma"], "source": { "kind": "std_feature_detect" } }
+  },
+  "memory": {
+    "total_bytes": { "value": 34359738368, "source": { "kind": "sysinfo" } },
+    "available_bytes": { "value": 25769803776, "source": { "kind": "sysinfo" } },
+    "swap_total_bytes": { "value": 8589934592, "source": { "kind": "sysinfo" } },
+    "bandwidth": {
+      "runs": [
+        { "kernel": "read", "threads": 1, "passes": 10, "best_gbps": 21.5, "median_gbps": 20.5, "cv_percent": 2.5 },
+        { "kernel": "copy", "threads": 1, "passes": 10, "best_gbps": 18.5, "median_gbps": 17.5, "cv_percent": 3.5 },
+        { "kernel": "triad", "threads": 16, "passes": 10, "best_gbps": 41.5, "median_gbps": 40.25, "cv_percent": 1.5 }
+      ],
+      "working_set_bytes": 268435456
+    }
+  },
+  "gpus": [
+    {
+      "name": { "value": "NVIDIA GeForce RTX 3080", "source": { "kind": "nvml" } },
+      "vendor": "nvidia",
+      "pci_vendor_id": 4318,
+      "kind": "discrete",
+      "vram_total_bytes": { "value": 10737418240, "source": { "kind": "nvml" } },
+      "vram_used_bytes": { "value": 1073741824, "source": { "kind": "nvml" } },
+      "usable_limit_bytes": null,
+      "driver_version": { "value": "550.54.14", "source": { "kind": "cli", "tool": "nvidia-smi" } }
+    },
+    {
+      "name": { "value": "Intel UHD Graphics 630", "source": { "kind": "sysfs", "path": "/sys/class/drm/card1/device/device" } },
+      "vendor": "intel",
+      "pci_vendor_id": 32902,
+      "kind": "integrated",
+      "vram_total_bytes": null,
+      "vram_used_bytes": null,
+      "usable_limit_bytes": null,
+      "driver_version": null
+    }
+  ],
+  "notes": [
+    { "level": "info", "component": "gpu", "message": "Intel UHD Graphics 630 reports no dedicated VRAM" }
+  ]
+}

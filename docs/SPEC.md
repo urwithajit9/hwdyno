@@ -47,6 +47,11 @@ These choices were locked on 2026-12-15 and change only through a new entry here
 | Edition and MSRV | Edition 2024, minimum Rust 1.95 | 1.95 is the MSRV of `sysinfo` 0.40, the highest of the dependencies. |
 | Relationship to llmcap | Independent project; may reuse llmcap's MIT test fixtures with attribution in `NOTICE` | Captured command outputs save effort; no code is ported. |
 | Repository and publishing (D1, 2026-12-15) | Personal GitHub account; 0.1.0 published to crates.io | Single owner and free hosted runners; publishing reserves the crate names and lets later projects use version dependencies. |
+| Native CPU readers (D2, 2026-12-16) | Cache sizes, NUMA node count and P/E core split read natively in v1 | sysinfo lacks them; hybrid CPUs and NUMA change how many threads a consumer should use. |
+| Intel Arc VRAM (D3, 2026-12-16) | Not in v1: Intel GPUs report `vram_total_bytes: None` with an info note | xe/i915 sysfs layout varies by kernel and there is no test hardware. |
+| Benchmark cancellation (D5, 2026-12-16) | `Arc<AtomicBool>` cancel flag in `BenchContext`, checked between passes; `BenchError::Cancelled` | std only; adding it later would break the `Benchmark` API. |
+| Working-set meaning (2026-12-16) | `working_set_bytes` is the total of one kernel's arrays (Triad: three arrays share 512 MiB) | Matches the core doc comment; memory use is predictable per kernel. |
+| Working set under 64 MiB (2026-12-16) | `hwdyno-bench` returns `BenchError::InsufficientMemory`; the CLI turns it into a warning note, sets `bandwidth: None`, exits 0 | Typed errors for library users; notes are presentation. |
 
 ## Prior art
 
@@ -485,12 +490,12 @@ Each milestone is broken into tasks with dependencies, a suggested model and a c
 
 Six questions remain open; each must be settled before the milestone named and recorded in the decision log.
 
-- [ ] Where does the repository live (personal GitHub account or an organization), and is crates.io publishing a goal for 0.1.0? Before M0.
-- [ ] `sysinfo` has no cache sizes, NUMA node count or performance/efficiency core split. Add small native readers in v1, or defer to v2? Before M2.
-- [ ] Does Intel's `xe` driver expose discrete VRAM in sysfs reliably enough to support Arc GPUs in v1? Before M3.
+- [x] Where does the repository live (personal GitHub account or an organization), and is crates.io publishing a goal for 0.1.0? Before M0.
+- [x] `sysinfo` has no cache sizes, NUMA node count or performance/efficiency core split. Add small native readers in v1, or defer to v2? Before M2.
+- [x] Does Intel's `xe` driver expose discrete VRAM in sysfs reliably enough to support Arc GPUs in v1? Before M3.
 - [ ] Should probe ship an optional `specdb` feature with spec-sheet bandwidth for known GPUs and Apple chips, tagged `Source::SpecSheet`? Before M4.
 - [ ] Should a facade crate named `hwdyno` re-export the three libraries for one-line use? Before M7.
-- [ ] Should benchmarks expose a cancel token for embedding in GUIs and servers? Before M5.
+- [x] Should benchmarks expose a cancel token for embedding in GUIs and servers? Before M5.
 
 ### v2 candidates
 
