@@ -8,3 +8,8 @@ license.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+hwdyno-core = { path = "../hwdyno-core", version = "0.1.0" } # BandwidthResult, KernelRun, Kernel and Note types
+serde = { workspace = true } # Serialize bound on Benchmark::Output
+thiserror = { workspace = true } # BenchError derive
