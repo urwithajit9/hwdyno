@@ -1,7 +1,7 @@
 //! Threaded measurement harness.
 //!
 //! Timing method: one coordinating thread plus `threads` workers share two barriers per
-//! pass. The coordinator starts its `Instant` right after the start barrier releases and
+//! pass. The coordinator takes its `Instant` just before it releases the start barrier and
 //! stops it right after the end barrier, i.e. when every worker has finished its chunk.
 //! Workers do only kernel work between the barriers, and the durations vector is
 //! pre-sized, so nothing allocates in the timed region. Cancellation is checked by the
@@ -137,8 +137,10 @@ fn coordinate(
         } else if warmed && (out.len() >= MAX_PASSES || began.elapsed() >= budget) {
             break;
         } else {
-            sync.start.wait();
+            // Stamp before releasing the workers: if the OS runs them first and the
+            // coordinator late, the pass can only look longer, never impossibly short.
             let t = Instant::now();
+            sync.start.wait();
             sync.end.wait();
             let d = t.elapsed();
             if warmed {
